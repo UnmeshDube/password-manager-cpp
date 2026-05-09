@@ -7,10 +7,15 @@ string encryptDecrypt(string data) {
     return data;
 }
 
+void clearInputLine() {
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+}
+
 void addCredential() {
     string site, username, password;
 
-    cin.ignore();
+    clearInputLine();
     cout << "Enter site: ";
     getline(cin, site);
 
@@ -48,7 +53,7 @@ void viewAll() {
 
 void searchSite() {
     string target;
-    cin.ignore();
+    clearInputLine();
     cout << "Enter site to search: ";
     getline(cin, target);
 
@@ -75,6 +80,32 @@ void searchSite() {
     if (!found) cout << "✘ No record found.\n";
 }
 
+void generatePassword() {
+    int length;
+    const string charset =
+        "abcdefghijklmnopqrstuvwxyz"
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        "0123456789"
+        "!@#$%^&*()-_=+";
+
+    cout << "\nEnter desired password length (e.g., 12): ";
+    if (!(cin >> length) || length <= 0) {
+        cout << "Invalid length.\n";
+        clearInputLine();
+        return;
+    }
+
+    random_device rd;
+    mt19937 generator(rd());
+    uniform_int_distribution<size_t> distribution(0, charset.size() - 1);
+
+    cout << "Generated Password: ";
+    for (int i = 0; i < length; i++) {
+        cout << charset[distribution(generator)];
+    }
+    cout << "\n";
+}
+
 int main() {
     int choice;
 
@@ -83,15 +114,21 @@ int main() {
         cout << "1. Add Credential\n";
         cout << "2. View All\n";
         cout << "3. Search by Site\n";
-        cout << "4. Exit\n";
+        cout << "4. Generate Strong Password\n";
+        cout << "5. Exit\n";
         cout << "Enter choice: ";
-        cin >> choice;
+        if (!(cin >> choice)) {
+            cout << "Invalid choice.\n";
+            clearInputLine();
+            continue;
+        }
 
         switch (choice) {
             case 1: addCredential(); break;
             case 2: viewAll(); break;
             case 3: searchSite(); break;
-            case 4: return 0;
+            case 4: generatePassword(); break;
+            case 5: return 0;
             default: cout << "Invalid choice.\n";
         }
     }
